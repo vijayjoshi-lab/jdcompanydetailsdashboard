@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Company Details Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 40px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 20px;
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 6px;
+    }
+    .row {
+      margin-bottom: 8px;
+    }
+    .label {
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Company Details Dashboard</h2>
+
+  <input type="text" id="docid" placeholder="Enter DocID">
+  <button onclick="getCompanyDetails()">Get Details</button>
+
+  <div class="result" id="result" style="display:none;">
+    <div class="row"><span class="label">DocID:</span> <span id="r_docid"></span></div>
+    <div class="row"><span class="label">Company Name:</span> <span id="r_companyname"></span></div>
+    <div class="row"><span class="label">Mobile:</span> <span id="r_mobile"></span></div>
+    <div class="row"><span class="label">Address:</span> <span id="r_address"></span></div>
+    <div class="row"><span class="label">Contact Person:</span> <span id="r_contact"></span></div>
+  </div>
+</div>
+
+<script>
+function getCompanyDetails() {
+  const docid = document.getElementById("docid").value.trim();
+  if (!docid) {
+    alert("Please enter DocID");
+    return;
+  }
+
+  const url = `http://192.168.8.12:9001/web_services/CompanyDetails.php?docid=${docid}&json=1`;
+
+  fetch(url)
+    .then(res => res.json())
+    .then(data => {
+      const company = data[docid];
+      if (!company) {
+        alert("No data found for this DocID");
+        return;
+      }
+
+      document.getElementById("r_docid").innerText = company.docid || "-";
+      document.getElementById("r_companyname").innerText = company.companyname || "-";
+      document.getElementById("r_mobile").innerText = company.mobile_display || "-";
+      document.getElementById("r_address").innerText = company.full_address || "-";
+      document.getElementById("r_contact").innerText = company.contact_person || "-";
+
+      document.getElementById("result").style.display = "block";
+    })
+    .catch(err => {
+      console.error(err);
+      alert("API error or CORS issue");
+    });
+}
+</script>
+
+</body>
+</html>
